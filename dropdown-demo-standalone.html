@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dropdown with Checkboxes - React + Tailwind</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        const DropdownCheckbox = ({ options = [], placeholder = 'Select options', onChange }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [selectedItems, setSelectedItems] = useState([]);
+            const dropdownRef = useRef(null);
+
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                        setIsOpen(false);
+                    }
+                };
+
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => {
+                    document.removeEventListener('mousedown', handleClickOutside);
+                };
+            }, []);
+
+            const handleCheckboxChange = (option) => {
+                const newSelectedItems = selectedItems.includes(option)
+                    ? selectedItems.filter((item) => item !== option)
+                    : [...selectedItems, option];
+                
+                setSelectedItems(newSelectedItems);
+                
+                if (onChange) {
+                    onChange(newSelectedItems);
+                }
+            };
+
+            const getDisplayText = () => {
+                if (selectedItems.length === 0) {
+                    return placeholder;
+                }
+                if (selectedItems.length === 1) {
+                    return selectedItems[0];
+                }
+                return `${selectedItems.length} items selected`;
+            };
+
+            return (
+                <div className="relative inline-block w-64" ref={dropdownRef}>
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full px-4 py-2 text-left bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-gray-700 truncate">{getDisplayText()}</span>
+                            <svg
+                                className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
+                                    isOpen ? 'transform rotate-180' : ''
+                                }`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </div>
+                    </button>
+
+                    {isOpen && (
+                        <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-auto">
+                            {options.length === 0 ? (
+                                <div className="px-4 py-3 text-sm text-gray-500">No options available</div>
+                            ) : (
+                                <ul className="py-1">
+                                    {options.map((option, index) => (
+                                        <li
+                                            key={index}
+                                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer transition-colors duration-150"
+                                            onClick={() => handleCheckboxChange(option)}
+                                        >
+                                            <label className="flex items-center cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedItems.includes(option)}
+                                                    onChange={() => handleCheckboxChange(option)}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
+                                                />
+                                                <span className="ml-3 text-sm text-gray-700">{option}</span>
+                                            </label>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        function App() {
+            const [selectedValues, setSelectedValues] = useState([]);
+
+            const options = [
+                'JavaScript',
+                'Python',
+                'Java',
+                'C++',
+                'Ruby',
+                'Go',
+                'TypeScript',
+                'PHP',
+                'Swift',
+                'Kotlin'
+            ];
+
+            const handleSelectionChange = (selected) => {
+                setSelectedValues(selected);
+                console.log('Selected items:', selected);
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-12">
+                            <h1 className="text-4xl font-bold text-gray-800 mb-2">
+                                Dropdown with Checkboxes
+                            </h1>
+                            <p className="text-gray-600">
+                                Select multiple programming languages from the dropdown
+                            </p>
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-lg p-8">
+                            <div className="mb-6">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Select Programming Languages
+                                </label>
+                                <DropdownCheckbox
+                                    options={options}
+                                    placeholder="Choose languages..."
+                                    onChange={handleSelectionChange}
+                                />
+                            </div>
+
+                            {selectedValues.length > 0 && (
+                                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                    <h3 className="text-sm font-semibold text-gray-700 mb-2">
+                                        Selected Languages ({selectedValues.length}):
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {selectedValues.map((value, index) => (
+                                            <span
+                                                key={index}
+                                                className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-600 text-white"
+                                            >
+                                                {value}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-8 bg-white rounded-xl shadow-lg p-8">
+                            <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                                Other Page Content
+                            </h2>
+                            <p className="text-gray-600 mb-4">
+                                This is additional content on the page. The dropdown component above
+                                doesn't disturb or interfere with this content. You can add any other
+                                components, text, or elements here.
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="p-4 bg-gray-50 rounded-lg">
+                                    <h3 className="font-semibold text-gray-700 mb-2">Feature 1</h3>
+                                    <p className="text-sm text-gray-600">
+                                        The dropdown uses absolute positioning to overlay content without
+                                        affecting layout.
+                                    </p>
+                                </div>
+                                <div className="p-4 bg-gray-50 rounded-lg">
+                                    <h3 className="font-semibold text-gray-700 mb-2">Feature 2</h3>
+                                    <p className="text-sm text-gray-600">
+                                        Click outside the dropdown to close it automatically.
+                                    </p>
+                                </div>
+                                <div className="p-4 bg-gray-50 rounded-lg">
+                                    <h3 className="font-semibold text-gray-700 mb-2">Feature 3</h3>
+                                    <p className="text-sm text-gray-600">
+                                        Multiple selections are tracked and displayed with badges.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
